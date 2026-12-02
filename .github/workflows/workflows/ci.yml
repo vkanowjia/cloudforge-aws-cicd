@@ -1,0 +1,108 @@
+name: CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-south-1
+  REGISTRY: 287347869509.dkr.ecr.ap-south-1.amazonaws.com
+  REPOSITORY: cloudforge
+  INSTANCE_ID: i-0378e0b6ca89f1a58
+  APP_URL: http://43.205.243.252
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Lint with flake8
+        run: flake8 . --max-line-length=100
+
+      - name: Run tests
+        run: pytest
+
+      - name: Build Docker image
+        run: docker build -t cloudforge:${{ github.sha }} .
+
+      - name: Scan image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:latest image \
+            --severity CRITICAL \
+            --exit-code 1 \
+            --ignore-unfixed \
+            cloudforge:${{ github.sha }}
+
+  deploy:
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::287347869509:role/cloudforge-github-actions
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to ECR
+        run: |
+          aws ecr get-login-password --region $AWS_REGION | \
+            docker login --username AWS --password-stdin $REGISTRY
+
+      - name: Build and push image to ECR
+        run: |
+          docker build -t $REGISTRY/$REPOSITORY:${{ github.sha }} -t $REGISTRY/$REPOSITORY:latest app
+          docker push $REGISTRY/$REPOSITORY:${{ github.sha }}
+          docker push $REGISTRY/$REPOSITORY:latest
+
+      - name: Deploy to EC2 via SSM
+        run: |
+          IMAGE=$REGISTRY/$REPOSITORY:${{ github.sha }}
+          cat > params.json <<EOF
+          {"commands":[
+            "export HOME=/root",
+            "aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $REGISTRY",
+            "docker pull $IMAGE",
+            "docker rm -f cloudforge || true",
+            "docker run -d --name cloudforge --restart unless-stopped -p 80:5000 $IMAGE"
+          ]}
+          EOF
+          CMD_ID=$(aws ssm send-command \
+            --instance-ids $INSTANCE_ID \
+            --document-name AWS-RunShellScript \
+            --parameters file://params.json \
+            --query Command.CommandId --output text)
+          echo "SSM command: $CMD_ID"
+          aws ssm wait command-executed --command-id $CMD_ID --instance-id $INSTANCE_ID
+
+      - name: Health check
+        run: |
+          curl --fail --silent --show-error \
+            --retry 10 --retry-delay 5 --retry-connrefused \
+            $APP_URL/health
