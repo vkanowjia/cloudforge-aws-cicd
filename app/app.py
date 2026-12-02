@@ -1,11 +1,11 @@
-﻿from flask import Flask, jsonify
+from flask import Flask, jsonify
 
 app = Flask(__name__)
 
 
 @app.route("/")
 def home():
-    return "<h1>CloudForge</h1><p>Deployed automatically with CI/CD on AWS. Version 1.</p>"
+    return "<h1>CloudForge</h1><p>Deployed automatically with CI/CD on AWS. Version 2.</p>"
 
 
 @app.route("/health")
