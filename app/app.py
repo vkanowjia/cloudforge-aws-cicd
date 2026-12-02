@@ -5,7 +5,7 @@ app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return "<h1>CloudForge</h1><p>Deployed automatically with CI/CD on AWS. Version 2.</p>"
+    return "<h1>CloudForge</h1><p>Deployed automatically with CI/CD on AWS. Version 5.</p>"
 
 
 @app.route("/health")
