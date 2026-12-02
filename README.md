@@ -20,7 +20,7 @@ AWS (EC2, ECR, VPC, IAM, SSM, CloudWatch, SNS), Terraform, Docker, GitHub Action
 - CloudWatch alarms for CPU and status checks send email alerts through SNS.
 
 ## Run it
-terraform init, then terraform apply -var="alert_email=you@example.com"
+terraform init, then terraform apply -var="alert_email=vkanowjia1708@gmail.com"
 
 ## Screenshots
 (pipeline run, ECR repo, EC2 instance, live site, CloudWatch alarms)
