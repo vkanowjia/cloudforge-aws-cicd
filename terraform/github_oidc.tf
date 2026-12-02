@@ -73,3 +73,4 @@ resource "aws_iam_role_policy" "github_actions" {
 output "github_actions_role_arn" {
   value = aws_iam_role.github_actions.arn
 }
+
