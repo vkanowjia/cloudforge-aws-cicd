@@ -18,7 +18,7 @@ resource "aws_iam_role" "github_actions" {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
         StringLike = {
-          "token.actions.githubusercontent.com:sub" = "repo:vkanowjia/cloudforge-aws-cicd:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "repo:vkanowjia/cloudforge-aws-cicd:*"
         }
       }
     }]
