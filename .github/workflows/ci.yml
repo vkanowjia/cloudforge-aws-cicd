@@ -14,8 +14,8 @@ env:
   AWS_REGION: ap-south-1
   REGISTRY: 287347869509.dkr.ecr.ap-south-1.amazonaws.com
   REPOSITORY: cloudforge
-  INSTANCE_ID: 
-  APP_URL: http://
+  INSTANCE_ID: i-0378e0b6ca89f1a58
+  APP_URL: http://13.207.149.68
 
 jobs:
   build-and-test:
