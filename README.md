@@ -65,3 +65,8 @@ Runs on a t3.micro covered by AWS free plan credits. A budget alert is set, and 
 ## Next improvements
 
 Application Load Balancer with Auto Scaling, ECS or EKS, blue-green deployments, Prometheus and Grafana.
+
+## More
+
+See [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) for the architecture diagrams and interview questions.
+
