@@ -14,8 +14,8 @@ env:
   AWS_REGION: ap-south-1
   REGISTRY: 287347869509.dkr.ecr.ap-south-1.amazonaws.com
   REPOSITORY: cloudforge
-  INSTANCE_ID: i-0378e0b6ca89f1a58
-  APP_URL: http://43.205.243.252
+  INSTANCE_ID: 
+  APP_URL: http://
 
 jobs:
   build-and-test:
@@ -64,10 +64,6 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: OIDC debug
-        run: |
-          TOKEN=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | python3 -c "import sys,json; print(json.load(sys.stdin)['value'])")
-          echo "$TOKEN" | cut -d. -f2 | python3 -c "import sys,base64,json; s=sys.stdin.read().strip(); s+='='*(-len(s)%4); d=json.loads(base64.urlsafe_b64decode(s)); print('SUB =', d['sub']); print('AUD =', d['aud']); print('ISS =', d['iss'])"
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -110,5 +106,6 @@ jobs:
           curl --fail --silent --show-error \
             --retry 10 --retry-delay 5 --retry-connrefused \
             $APP_URL/health
+
 
 
